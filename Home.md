@@ -1,81 +1,216 @@
-# `importData` Function Documentation
+# FuncLab: A Data Analysis Library
 
-## Overview
+This library provides functions for data import, curve fitting, regression analysis, uncertainty propagation, and data visualization using Python. The code leverages several popular libraries, including NumPy, gspread, Matplotlib, SymPy, and SciPy.
 
-The `importData` function is used to import specific data from a Google Sheet. It allows you to retrieve data from a given worksheet and column(s), while also specifying the range of rows (first and last) to import. The data retrieved can be automatically converted into numerical format for further processing.
+## Table of Contents
 
----
+- [Dependencies](#dependencies)
+- [Authentication](#authentication)
+- [Functions](#functions)
+  - [importData](#importdata)
+  - [safe_eval](#safe_eval)
+  - [curveFit](#curvefit)
+  - [Variable Class](#variable-class)
+  - [regression](#regression)
+  - [propIncertesa](#propincertesa)
+  - [mean_and_uncertainty](#mean_and_uncertainty)
+  - [plotDades](#plotdades)
 
-## Function Signature
+## Dependencies
 
-def importData(fileName, sheetName, numCol, firstRow=1, lastRow=None)
+Ensure you have the following libraries installed:
 
-## Parameters
+- `numpy`
+- `gspread`
+- `matplotlib`
+- `sympy`
+- `scipy`
 
-- `fileName` (str):  
-  The name of the Google Sheet file from which the data will be imported.
-  
-- `sheetName` (str):  
-  The name of the worksheet within the Google Sheet where the data is located.
-  
-- `numCol` (int or list):  
-  The column number(s) to import data from. This can be a single integer for one column or a list of integers for multiple columns.
-  
-- `firstRow` (int, optional):  
-  The number of the first row to import, using 1-based indexing (default is 1, meaning the first row). The data starts from this row.
-  
-- `lastRow` (int, optional):  
-  The number of the last row to import, using 1-based indexing. If not specified (`None`), the function will import all rows until the end of the column(s).
+You can install these libraries using pip:
 
-## Returns
-
-- list:  
-  Returns a list (or list of lists, if multiple columns are specified) containing the data from the specified columns and row range. The data is automatically converted to numerical format where applicable.
-
----
-
-## Usage Examples
-
-### Example 1: Importing data from a single column
-
-To import data from column 3 of the worksheet `"Sheet1"`, starting from row 2 until the last row:
-
-```python
-data = importData("My Google Sheet", "Sheet1", 3, firstRow=2)
-print(data)
+```bash
+pip install numpy gspread matplotlib sympy scipy
 ```
 
-This imports data from column 3, skipping the first row (perhaps a header row), and retrieves all the remaining rows.
+## Authentication
 
-### Example 2: Importing data from multiple columns
-
-To import data from columns 1 and 4 of the worksheet "Data", between rows 5 and 20:
+To use Google Sheets API, authenticate using Google Colab:
 
 ```python
-data = importData("Experiment Results", "Data", [1, 4], firstRow=5, lastRow=20)
-print(data)
+from google.colab import auth
+auth.authenticate_user()  # Authenticate the user for Google Colab environment
 ```
 
-This retrieves data from columns 1 and 4, starting at row 5 and ending at row 20, for both columns.
-
-### Example 3: Importing all rows from a specific column
-
-To import all rows from column 2 starting from row 1:
+Then, set up the credentials:
 
 ```python
-data = importData("Sales Data", "Q1", 2)
-print(data)
+from google.auth import default
+import gspread
+
+creds, _ = default()  # Get default authentication credentials
+gc = gspread.authorize(creds)  # Authorize the gspread client with credentials
 ```
 
-This retrieves all data from column 2, starting at row 1, until the end of the sheet.
+## Functions
 
-### Example 4: Importing a single column with a range
+### importData
 
-To import data from column 2 between rows 10 and 50:
+Imports data from a specified Google Sheet.
+
+**Parameters:**
+
+* `fileName` (str): The name of the Google Sheet file.
+* `sheetName` (str): The name of the worksheet within the Google Sheet.
+* `numCol` (int or list of int): The column number(s) to import (1-based indexing).
+* `firstRow` (int, optional): The number of the first row to import (default is 1).
+* `lastRow` (int, optional): The number of the last row to import (default is None, meaning all rows).
+
+**Returns:**
+
+* `list` or `list of lists`: A list of data from the specified columns. If multiple columns are specified, a list of lists is returned.
+
+**Example Usage:**
 
 ```python
-data = importData("Attendance", "January", 2, firstRow=10, lastRow=50)
-print(data)
+data = importData('Sheet1', 'Data', 1, firstRow=2, lastRow=10)
 ```
 
-This imports data from column 2, retrieving rows 10 through 50.
+### save_eval
+
+Safely converts a string to a float, handling non-numeric values.
+
+**Parameters:**
+
+* `value`(str): The string to convert.
+
+**Returns:**
+
+* `float`: The converted float value, or NaN if conversion fails.
+
+**Example Usage:**
+
+```python
+number = safe_eval('123,45')
+```
+
+### curveFit
+
+**Parameters:**
+
+* `func` (callable): The function to fit the data to. It should accept x values and parameters, and return y values.
+* `x` (array-like): The independent variable data.
+* `y` (array-like): The dependent variable data.
+
+**Returns:**
+
+* `dict`: Contains optimized parameters, parameter uncertainties, and R-squared value.
+
+**Example Usage:**
+
+```python
+def linear_func(x, A, B):
+    return A * x + B
+
+results = curveFit(linear_func, x_data, y_data)
+```
+### Variable Class
+
+Represents a variable with a symbolic representation, value, and uncertainty.
+
+**Parameters:**
+
+* `sym` (str): The name of the symbolic variable.
+* `val` (float): The value of the variable.
+* `inc` (float): The uncertainty of the variable.
+
+**Example Usage:**
+
+```python
+A = Variable('A', 2.5, 0.1)
+```
+
+### regression
+Performs linear regression on the data and returns or prints the results.
+
+**Parameters:**
+
+* `x` (array-like): The independent variable data.
+* `y` (array-like): The dependent variable data.
+* `table` (bool, optional): If True, print the regression results in LaTeX table format. If False, print the results in plain text.
+
+**Returns:**
+
+* `dict`: Contains slope, intercept, and R-squared value.
+
+**Example Usage:**
+
+```python
+results = regression(x_data, y_data, table=False)
+```
+
+### propIncertesa
+Propagates uncertainties through a symbolic function using partial derivatives.
+
+**Parameters:**
+
+* `fun` (sympy expression): The symbolic function through which uncertainties are propagated.
+* `variables` (list of Variable or Variable): A list of Variable objects representing variables with their uncertainties.
+
+**Returns:**
+
+* `tuple`: Contains evaluated function values and uncertainties.
+
+**Example Usage:**
+
+```python
+x = Variable('x', 1.0, 0.1)
+y = Variable('y', 2.0, 0.2)
+expr = sym.Symbol('x') + sym.Symbol('y')
+values, uncertainties = propIncertesa(expr, [x, y])
+```
+
+## mean_and_uncertainty
+Calculates the mean and combined uncertainty of a set of values.
+
+**Parameters:**
+
+* `values` (list of float): The list of measured values.
+* `instrumental_error (float): The instrumental error, which is the uncertainty associated with the measurement process.
+
+**Returns:**
+
+* `tuple`: Contains the mean of the values and combined uncertainty.
+
+**Example Usage:**
+
+```python
+mean, uncertainty = mean_and_uncertainty([1.1, 1.2, 1.3], 0.05)
+```
+
+## plotDades
+Plots data with error bars on the given axis.
+
+**Parameters:**
+
+* `ax` (matplotlib.axes.Axes): The Matplotlib axis object to plot on.
+* `x` (Variable): The independent variable data, including uncertainties.
+* `y` (Variable): The dependent variable data, including uncertainties.
+* `label` (str, optional): Label for the data series (default is None).
+* `color` (str, optional): Color of the data points and error bars (default is 'b' for blue).
+* `marker` (str, optional): Marker style for the data points (default is 'o' for circles).
+* `markersize` (int, optional): Size of the markers (default is 3).
+
+**Raises:**
+
+* `TypeError:` If either x or y is not an instance of the Variable class.
+
+**Example Usage:**
+
+```Python
+
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots()
+plotDades(ax, x_data, y_data, label='Data', color='red')
+plt.show()
+```
