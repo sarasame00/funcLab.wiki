@@ -1,216 +1,344 @@
-# FuncLab: A Data Analysis Library
+# Data Analysis and Curve Fitting Library
 
-This library provides functions for data import, curve fitting, regression analysis, uncertainty propagation, and data visualization using Python. The code leverages several popular libraries, including NumPy, gspread, Matplotlib, SymPy, and SciPy.
+This repository provides a set of functions and classes for data analysis, curve fitting, and symbolic mathematics. It includes utilities for importing data from Google Sheets, performing curve fitting, linear regression, uncertainty propagation, and plotting data with error bars.
 
 ## Table of Contents
 
-- [Dependencies](#dependencies)
-- [Authentication](#authentication)
+- [Imports and Authentication](#imports-and-authentication)
+- [Classes](#classes)
+  - [Variable](#variable)
 - [Functions](#functions)
   - [importData](#importdata)
   - [safe_eval](#safe_eval)
   - [curveFit](#curvefit)
-  - [Variable Class](#variable-class)
   - [regression](#regression)
-  - [propIncertesa](#propincertesa)
-  - [mean_and_uncertainty](#mean_and_uncertainty)
-  - [plotDades](#plotdades)
+  - [propUncertainty](#propuncertainty)
+  - [mean](#mean)
+  - [plotData](#plotdata)
+  - [plotFit](#plotfit)
 
-## Dependencies
 
-Ensure you have the following libraries installed:
+## Imports and Authentication
 
-- `numpy`
-- `gspread`
-- `matplotlib`
-- `sympy`
-- `scipy`
+The following libraries are used:
 
-You can install these libraries using pip:
+- `numpy`: For numerical operations.
+- `gspread`: For accessing Google Sheets via API.
+- `google.auth`: For Google authentication.
+- `matplotlib.pyplot`: For plotting.
+- `sympy`: For symbolic mathematics.
+- `scipy.optimize.curve_fit`: For fitting curves to data.
 
-```bash
-pip install numpy gspread matplotlib sympy scipy
-```
+Authentication is handled through Google Colab, which requires user authentication to access Google Sheets.
 
-## Authentication
+## Classes
 
-To use Google Sheets API, authenticate using Google Colab:
+### Variable
 
-```python
-from google.colab import auth
-auth.authenticate_user()  # Authenticate the user for Google Colab environment
-```
+A class representing a variable with symbolic representation, value, and uncertainty.
 
-Then, set up the credentials:
+**Signature:**
 
 ```python
-from google.auth import default
-import gspread
-
-creds, _ = default()  # Get default authentication credentials
-gc = gspread.authorize(creds)  # Authorize the gspread client with credentials
+Variable(sim, val, inc)
 ```
+
+**Constructor:**
+
+- `__init__(self, sim, val, inc)`
+
+**Parameters:**
+
+- `sim` (str): Symbolic name of the variable.
+- `val` (float): The value of the variable.
+- `inc` (float): The uncertainty associated with the variable.
+
+**Usage Example:**
+
+```python
+var = Variable('x', 5.0, 0.1)
+print(var.sim)
+print(var.val)
+print(var.inc)
+```
+***
 
 ## Functions
 
 ### importData
 
-Imports data from a specified Google Sheet.
+Import data from a specified range in a Google Sheet using Excel-style range notation.
+
+**Signature:**
+
+```python
+importData(fileName, sheetName, cellRange, orientation='columns', data_type='numeric')
+```
 
 **Parameters:**
 
-* `fileName` (str): The name of the Google Sheet file.
-* `sheetName` (str): The name of the worksheet within the Google Sheet.
-* `numCol` (int or list of int): The column number(s) to import (1-based indexing).
-* `firstRow` (int, optional): The number of the first row to import (default is 1).
-* `lastRow` (int, optional): The number of the last row to import (default is None, meaning all rows).
+- `fileName` (str): The name of the Google Sheet file.
+- `sheetName` (str): The specific worksheet within the Google Sheet.
+- `cellRange` (str): The range of cells to import (e.g., 'A1:A10', 'B2:F7', 'A1').
+- `orientation` (str, optional): 'columns' or 'rows' (default: 'columns').
+- `data_type` (str, optional): 'numeric' (default), 'string', or 'raw'.
 
 **Returns:**
 
-* `list` or `list of lists`: A list of data from the specified columns. If multiple columns are specified, a list of lists is returned.
+- A list, list of lists, or single value depending on the range.
 
-**Example Usage:**
+
+**Usage Example:**
 
 ```python
-data = importData('Sheet1', 'Data', 1, firstRow=2, lastRow=10)
+data = importData('MySheet', 'Sheet1', 'A1:B10', orientation='rows', data_type='numeric')
+print(data)
 ```
 
-### save_eval
+***
 
-Safely converts a string to a float, handling non-numeric values.
+### safe_eval
+
+Convert a string to a float, handling non-numeric values gracefully.
+
+**Signature:**
+
+```python
+safe_eval(value)
+```
 
 **Parameters:**
 
-* `value`(str): The string to convert.
+- `value` (str): The string to be converted.
 
 **Returns:**
 
-* `float`: The converted float value, or NaN if conversion fails.
+- `float`: The converted float value or NaN if conversion fails.
 
-**Example Usage:**
+**Usage Example:**
 
 ```python
-number = safe_eval('123,45')
+value = safe_eval('1234.56')
+print(value)  # Output: 1234.56
+
+value = safe_eval('not a number')
+print(value)  # Output: nan
 ```
+
+***
 
 ### curveFit
 
+Fit a curve to the provided data using the given function.
+
+**Signature:**
+
+```python
+curveFit(func, x, y)
+```
 **Parameters:**
 
-* `func` (callable): The function to fit the data to. It should accept x values and parameters, and return y values.
-* `x` (array-like): The independent variable data.
-* `y` (array-like): The dependent variable data.
+- `func` (callable): The function to use for fitting.
+- `x` (array-like): Data for the independent variable.
+- `y` (array-like): Data for the dependent variable.
 
 **Returns:**
 
-* `dict`: Contains optimized parameters, parameter uncertainties, and R-squared value.
+- `dict`: Contains 'parameters', 'parameter_uncertainties', and 'r_squared'.
 
-**Example Usage:**
-
-```python
-def linear_func(x, A, B):
-    return A * x + B
-
-results = curveFit(linear_func, x_data, y_data)
-```
-### Variable Class
-
-Represents a variable with a symbolic representation, value, and uncertainty.
-
-**Parameters:**
-
-* `sym` (str): The name of the symbolic variable.
-* `val` (float): The value of the variable.
-* `inc` (float): The uncertainty of the variable.
-
-**Example Usage:**
+**Usage Example:**
 
 ```python
-A = Variable('A', 2.5, 0.1)
+def linear_func(x, a, b):
+    return a * x + b
+
+x = np.array([1, 2, 3, 4, 5])
+y = np.array([2.2, 2.8, 3.6, 4.5, 5.1])
+
+fit_results = curveFit(linear_func, x, y)
+print(fit_results)
 ```
+
+***
 
 ### regression
-Performs linear regression on the data and returns or prints the results.
+
+Conduct linear regression on the data and present the results.
+
+**Signature:**
+
+```python
+regression(x, y, table=False)
+```
 
 **Parameters:**
 
-* `x` (array-like): The independent variable data.
-* `y` (array-like): The dependent variable data.
-* `table` (bool, optional): If True, print the regression results in LaTeX table format. If False, print the results in plain text.
+- `x` (array-like): Data for the independent variable.
+- `y` (array-like): Data for the dependent variable.
+- `table` (bool, optional): Display results in LaTeX table format if True (default: False).
 
 **Returns:**
 
-* `dict`: Contains slope, intercept, and R-squared value.
+- `dict`: Contains 'slope', 'intercept', and 'r_squared'.
 
-**Example Usage:**
+**Usage Examples:**
 
 ```python
-results = regression(x_data, y_data, table=False)
+x = np.array([1, 2, 3, 4, 5])
+y = np.array([2.2, 2.8, 3.6, 4.5, 5.1])
+
+results = regression(x, y)
+print(results)
 ```
 
-### propIncertesa
-Propagates uncertainties through a symbolic function using partial derivatives.
+***
+
+### propUncertainty
+
+Propagate uncertainties through a symbolic function using partial derivatives.
+
+**Signature:**
+
+```python
+propUncertainty(fun, variables)
+```
 
 **Parameters:**
 
-* `fun` (sympy expression): The symbolic function through which uncertainties are propagated.
-* `variables` (list of Variable or Variable): A list of Variable objects representing variables with their uncertainties.
+- `fun` (sympy expression): The symbolic function for uncertainty propagation.
+- `variables` (list of Variable or Variable): Variables with uncertainties.
 
 **Returns:**
 
-* `tuple`: Contains evaluated function values and uncertainties.
+- `tuple`: Contains lists of evaluated function values and uncertainties.
 
-**Example Usage:**
+**Usage Example:**
 
 ```python
-x = Variable('x', 1.0, 0.1)
-y = Variable('y', 2.0, 0.2)
-expr = sym.Symbol('x') + sym.Symbol('y')
-values, uncertainties = propIncertesa(expr, [x, y])
+var1 = Variable('x', 1.0, 0.1)
+var2 = Variable('y', 2.0, 0.2)
+
+func = x.sim**2 + y.sim**2
+
+values, uncertainties = propUncertainty(func, [var1, var2])
+print(values)
+print(uncertainties)
 ```
 
-## mean_and_uncertainty
-Calculates the mean and combined uncertainty of a set of values.
+***
+
+### mean
+
+Compute the mean and combined uncertainty of a set of measurements.
+
+**Signature:**
+
+```python
+mean(values, instrumental_error)
+```
 
 **Parameters:**
 
-* `values` (list of float): The list of measured values.
-* `instrumental_error (float): The instrumental error, which is the uncertainty associated with the measurement process.
+- `values` (list of float): The measured values.
+- `instrumental_error` (float): The uncertainty associated with the measurement process.
 
 **Returns:**
 
-* `tuple`: Contains the mean of the values and combined uncertainty.
+- `tuple`: Mean of the values and combined uncertainty.
 
-**Example Usage:**
+**Usage Example:**
 
 ```python
-mean, uncertainty = mean_and_uncertainty([1.1, 1.2, 1.3], 0.05)
+values = [1.0, 1.1, 1.2, 0.9]
+instrumental_error = 0.05
+
+mean_value, combined_uncertainty = mean(values, instrumental_error)
+print(mean_value)
+print(combined_uncertainty)
+
 ```
 
-## plotDades
-Plots data with error bars on the given axis.
+***
+
+### plotData
+
+Plot data with error bars on the specified axis.
+
+**Signature:**
+
+```python
+plotData(ax, x, y, label=None, color='k', marker='o', markersize=3)
+```
 
 **Parameters:**
 
-* `ax` (matplotlib.axes.Axes): The Matplotlib axis object to plot on.
-* `x` (Variable): The independent variable data, including uncertainties.
-* `y` (Variable): The dependent variable data, including uncertainties.
-* `label` (str, optional): Label for the data series (default is None).
-* `color` (str, optional): Color of the data points and error bars (default is 'b' for blue).
-* `marker` (str, optional): Marker style for the data points (default is 'o' for circles).
-* `markersize` (int, optional): Size of the markers (default is 3).
+- `ax` (matplotlib.axes.Axes): The axis object from Matplotlib.
+- `x` (Variable): Data for the independent variable with uncertainties.
+- `y` (Variable): Data for the dependent variable with uncertainties.
+- `label` (str, optional): Label for the data series (default: None).
+- `color` (str, optional): Color for the data points and error bars (default: 'k').
+- `marker` (str, optional): Marker style (default: 'o').
+- `markersize` (int, optional): Size of the markers (default: 3).
 
 **Raises:**
 
-* `TypeError:` If either x or y is not an instance of the Variable class.
+- `TypeError`: If x or y are not instances of the Variable class.
 
-**Example Usage:**
+**Usage Example:**
 
-```Python
-
+```python
 import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots()
-plotDades(ax, x_data, y_data, label='Data', color='red')
+
+x = Variable('x', np.array([1, 2, 3]), np.array([0.1, 0.1, 0.1]))
+y = Variable('y', np.array([2, 4, 6]), np.array([0.2, 0.2, 0.2]))
+
+plotData(ax, x, y, label='Data Points', color='b')
+
+plt.show()
+```
+
+***
+
+### plotFit
+
+Plot data with error bars and optionally fit a curve to the data.
+
+**Signature:**
+
+```python
+plotFit(ax, x, y, fit_func, label='Curve Fit', color='k', xrange=None)
+```
+
+**Parameters:**
+
+- `ax` (matplotlib.axes.Axes): The axis object from Matplotlib.
+- `x` (Variable): Data for the independent variable with uncertainties.
+- `y` (Variable): Data for the dependent variable with uncertainties.
+- `fit_func` (callable, optional): Function to fit to the data (default: None).
+- `label` (str, optional): Label for the fit curve (default: 'Curve Fit').
+- `color` (str, optional): Color for the fit curve (default: 'k').
+- `xrange` (tuple, optional): Range for the x-axis (default: None).
+
+**Raises:**
+
+- `TypeError`: If x or y are not instances of the Variable class.
+
+**Usage Example:**
+
+```python
+import matplotlib.pyplot as plt
+
+def linear_func(x, a, b):
+    return a * x + b
+
+fig, ax = plt.subplots()
+
+x = Variable('x', np.array([1, 2, 3]), np.array([0.1, 0.1, 0.1]))
+y = Variable('y', np.array([2, 4, 6]), np.array([0.2, 0.2, 0.2]))
+
+plotFit(ax, x, y, fit_func=linear_func, label='Linear Fit', color='r')
+
 plt.show()
 ```
