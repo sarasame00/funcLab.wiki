@@ -8,14 +8,14 @@ This repository provides a set of functions and classes for data analysis, curve
 - [Variable Class](#variable)
 - [Table Class](#table)
 - [Functions](#functions)
-  - [importData](#importdata)
+  - [import_data](#importdata)
   - [safe_eval](#safe_eval)
-  - [curveFit](#curvefit)
+  - [fit_curve](#curvefit)
   - [regression](#regression)
-  - [propUncertainty](#propuncertainty)
+  - [prop_uncertainty](#propuncertainty)
   - [mean](#mean)
-  - [plotData](#plotdata)
-  - [plotFit](#plotfit)
+  - [plot_data](#plotdata)
+  - [plot_fit](#plotfit)
 
 
 ## Imports and Authentication
