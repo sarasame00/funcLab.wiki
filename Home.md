@@ -5,8 +5,8 @@ This repository provides a set of functions and classes for data analysis, curve
 ## Table of Contents
 
 - [Imports and Authentication](#imports-and-authentication)
-- [Classes](#classes)
-  - [Variable](#variable)
+- [Variable Class](#variable)
+- [Table Class](#table)
 - [Functions](#functions)
   - [importData](#importdata)
   - [safe_eval](#safe_eval)
@@ -31,9 +31,7 @@ The following libraries are used:
 
 Authentication is handled through Google Colab, which requires user authentication to access Google Sheets.
 
-## Classes
-
-### Variable
+## Variable Class
 
 A class representing a variable with symbolic representation, value, and uncertainty.
 
@@ -62,6 +60,26 @@ print(var.val)
 print(var.inc)
 ```
 ***
+## Table Class
+
+The 'Table' class provides functionality to manage tabular data with methods for adding/removing rows and columns, changing values, transposing the table generating LaTex code, and supporting undo/redo operations.
+
+# Class Attributes
+
+* 'data': A list of lists representing the current state of the table.
+* 'history': A list to store previous states of the table (for undo functionality):
+* 'redo_stack': A list to store states that can be restored after undoing changes.
+
+# Methods
+
+# '__init__(self)'
+
+Initializes a new 'Table' instance with an empty data table, history stack, and redo stack.
+
+
+
+
+__
 
 ## Functions
 
