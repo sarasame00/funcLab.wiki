@@ -195,21 +195,21 @@ Generates LaTeX code to represent the current table.
 ***
 ## Functions
 
-### importData
+### import_data
 
 Import data from a specified range in a Google Sheet using Excel-style range notation.
 
 **Signature:**
 
 ```python
-importData(fileName, sheetName, cellRange, orientation='columns', data_type='numeric')
+import_data(file_name, sheet_name, cell_range, orientation='columns', data_type='numeric')
 ```
 
 **Parameters:**
 
-- `fileName` (str): The name of the Google Sheet file.
-- `sheetName` (str): The specific worksheet within the Google Sheet.
-- `cellRange` (str): The range of cells to import (e.g., 'A1:A10', 'B2:F7', 'A1').
+- `file_name` (str): The name of the Google Sheet file.
+- `sheet_name` (str): The specific worksheet within the Google Sheet.
+- `cell_range` (str): The range of cells to import (e.g., 'A1:A10', 'B2:F7', 'A1').
 - `orientation` (str, optional): 'columns' or 'rows' (default: 'columns').
 - `data_type` (str, optional): 'numeric' (default), 'string', or 'raw'.
 
@@ -221,7 +221,7 @@ importData(fileName, sheetName, cellRange, orientation='columns', data_type='num
 **Usage Example:**
 
 ```python
-data = importData('MySheet', 'Sheet1', 'A1:B10', orientation='rows', data_type='numeric')
+data = import_data('MySheet', 'Sheet1', 'A1:B10', orientation='rows', data_type='numeric')
 print(data)
 ```
 
@@ -257,14 +257,14 @@ print(value)  # Output: nan
 
 ***
 
-### curveFit
+### fit_curve
 
 Fit a curve to the provided data using the given function.
 
 **Signature:**
 
 ```python
-curveFit(func, x, y)
+fit_curve(func, x, y)
 ```
 **Parameters:**
 
@@ -285,7 +285,7 @@ def linear_func(x, a, b):
 x = np.array([1, 2, 3, 4, 5])
 y = np.array([2.2, 2.8, 3.6, 4.5, 5.1])
 
-fit_results = curveFit(linear_func, x, y)
+fit_results = fit_curve(linear_func, x, y)
 print(fit_results)
 ```
 
@@ -323,14 +323,14 @@ print(results)
 
 ***
 
-### propUncertainty
+### prop_uncertainty
 
 Propagate uncertainties through a symbolic function using partial derivatives.
 
 **Signature:**
 
 ```python
-propUncertainty(fun, variables)
+prop_uncertainty(fun, variables)
 ```
 
 **Parameters:**
@@ -390,14 +390,14 @@ print(combined_uncertainty)
 
 ***
 
-### plotData
+### plot_data
 
 Plot data with error bars on the specified axis.
 
 **Signature:**
 
 ```python
-plotData(ax, x, y, label=None, color='k', marker='o', markersize=3)
+plot_data(ax, x, y, label=None, color='k', marker='o', marker_size=3)
 ```
 
 **Parameters:**
@@ -408,7 +408,7 @@ plotData(ax, x, y, label=None, color='k', marker='o', markersize=3)
 - `label` (str, optional): Label for the data series (default: None).
 - `color` (str, optional): Color for the data points and error bars (default: 'k').
 - `marker` (str, optional): Marker style (default: 'o').
-- `markersize` (int, optional): Size of the markers (default: 3).
+- `marker_size` (int, optional): Size of the markers (default: 3).
 
 **Raises:**
 
@@ -424,21 +424,21 @@ fig, ax = plt.subplots()
 x = Variable('x', np.array([1, 2, 3]), np.array([0.1, 0.1, 0.1]))
 y = Variable('y', np.array([2, 4, 6]), np.array([0.2, 0.2, 0.2]))
 
-plotData(ax, x, y, label='Data Points', color='b')
+plot_data(ax, x, y, label='Data Points', color='b')
 
 plt.show()
 ```
 
 ***
 
-### plotFit
+### plot_fit
 
 Plot data with error bars and optionally fit a curve to the data.
 
 **Signature:**
 
 ```python
-plotFit(ax, x, y, fit_func, label='Curve Fit', color='k', xrange=None)
+plot_fit(ax, x, y, fit_func, label='Curve Fit', color='k', x_range=None)
 ```
 
 **Parameters:**
@@ -449,7 +449,7 @@ plotFit(ax, x, y, fit_func, label='Curve Fit', color='k', xrange=None)
 - `fit_func` (callable, optional): Function to fit to the data (default: None).
 - `label` (str, optional): Label for the fit curve (default: 'Curve Fit').
 - `color` (str, optional): Color for the fit curve (default: 'k').
-- `xrange` (tuple, optional): Range for the x-axis (default: None).
+- `x_range` (tuple, optional): Range for the x-axis (default: None).
 
 **Raises:**
 
@@ -468,7 +468,7 @@ fig, ax = plt.subplots()
 x = Variable('x', np.array([1, 2, 3]), np.array([0.1, 0.1, 0.1]))
 y = Variable('y', np.array([2, 4, 6]), np.array([0.2, 0.2, 0.2]))
 
-plotFit(ax, x, y, fit_func=linear_func, label='Linear Fit', color='r')
+plot_fit(ax, x, y, fit_func=linear_func, label='Linear Fit', color='r')
 
 plt.show()
 ```
