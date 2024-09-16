@@ -62,25 +62,137 @@ print(var.inc)
 ***
 ## Table Class
 
-The 'Table' class provides functionality to manage tabular data with methods for adding/removing rows and columns, changing values, transposing the table generating LaTex code, and supporting undo/redo operations.
+The `Table` class provides functionality to manage tabular data with methods for adding/removing rows and columns, changing values, transposing the table generating LaTex code, and supporting undo/redo operations.
 
-# Class Attributes
+### Class Attributes
 
-* 'data': A list of lists representing the current state of the table.
-* 'history': A list to store previous states of the table (for undo functionality):
-* 'redo_stack': A list to store states that can be restored after undoing changes.
+* `data`: A list of lists representing the current state of the table.
+* `history`: A list to store previous states of the table (for undo functionality):
+* `redo_stack`: A list to store states that can be restored after undoing changes.
 
-# Methods
-
-# '__init__(self)'
+### Methods
+***
+### `__init__(self)`
 
 Initializes a new 'Table' instance with an empty data table, history stack, and redo stack.
+***
+### `save_state(self)`
 
+Saves the current state of the table to allow undo functionality. Clears the redo stack when a new change is made.
+***
+### `undo(self)`
 
+Reverts the table to the previous state. If no actions are available to undo, prints an error message.
+***
+### `redo(self)`
 
+Restores the last undone state of the table.If no actions are available to undo, prints an error message.
+***
+### `print_data(self)`
 
-__
+Prints the current state of the table. If the table is empty, prints an appropriate message.
+***
+### `add_row(self, row_values, index=None)`
 
+Adds a row to the table.
+* **Parameters:**
+ * `row_values`: List of values for the row.
+ *`index`: (Optional) Position to insert the row. If not provided, the row is added at the end.
+
+* **Errors:**
+ * Index out of bounds.
+ * Row length mismatch with existing columns.
+ 
+***
+### `delete_row(self, index)`
+
+Deletes a row at the specified index.
+
+* **Parameters:**
+ * `index`: Position of the row to delete.
+
+* **Errors:**
+ * Index out of bounds.
+***
+### `add_column(self, col_values, index=None)`
+
+Add a column to the table.
+
+* **Parameters:**
+ *`col_values`: List of values for the new column.
+ * `index`: (Optional) Position to insert the column. If not provided, the column is added at the end.
+
+* **Errors:**
+ * Table is empty.
+ * Column length mismatch with existing rows.
+***
+### `delete_column(self, index)`
+
+Deletes a column at the specified index.
+
+* **Parameters**:
+ * `index`: Position of the column to delete.
+* **Errors:**
+ * Table is empty.
+ * Index out of bounds.
+***
+### `change_value(self, row, col, new_value)`
+
+Changes the value at specific row and column.
+
+* **Parameters**:
+ * `row`: The row index.
+ * `col`: The column index.
+ * `new_value`: The new value to be assigned.
+* **Errors:**
+ * Index out of bounds for rows or columns.
+***
+### `add_uncertainties(self, uncertainties, axis='column', index=0)`
+
+Adds uncertainties to either a row or a column.
+
+* **Parameters**:
+ * `uncertainties`: List of uncertainties to add.
+ * `axis`: Specifies whether the uncertainties should be added to a 'column' or a 'row'.
+ * `index`: Index of the row/column where uncertainties will be added.
+* **Errors:**
+ * Length mismatch with the number of rows/columns.
+ * Invalid axis input.
+***
+### `import_from_range(self, fileName, sheetName, cellRange)`
+
+Import data from a specified range in a Google Sheet.
+
+* **Parameters**:
+ * `fileName`: Name of the Google Sheet.
+ * `sheetName`: Sheet within the Google Sheet.
+ * `cellRange`: The cell range to import data from.
+* **Errors:**
+ * Issues with accessing the Google Sheets API.
+ * Error retrieving the specified range.
+
+### `transpose(self)`
+
+Transposes the table, switching rows and columns.
+
+* **Errors:**
+ * Table is empty.
+ * Row length mismatch, making the transpose operation invalid.
+***
+### `latex_table(self, caption='', label='', hlines='all', vlines='none')`
+
+Generates LaTeX code to represent the current table.
+
+* **Parameters**:
+ * `caption`: (Optional) Caption of the LaTeX table.
+ * `label`: (Optional) Label for referencing the table.
+ * `hlines`: Specifies horizontal lines (options: 'all, 'none', or list of '0'/'1').
+ * `vlines`: Specifies vertical lines (options: 'all, 'none', or list of '0'/'1').
+* **Errors:**
+ * Empty table.
+ * Invalid length for `hlines` or `vlines`.
+
+***
 ## Functions
 
 ### importData
