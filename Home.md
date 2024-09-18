@@ -345,12 +345,12 @@ prop_uncertainty(fun, variables)
 **Usage Example:**
 
 ```python
-var1 = Variable('x', 1.0, 0.1)
-var2 = Variable('y', 2.0, 0.2)
+x = Variable('x', 1.0, 0.1)
+y = Variable('y', 2.0, 0.2)
 
 func = x.sim**2 + y.sim**2
 
-values, uncertainties = propUncertainty(func, [var1, var2])
+values, uncertainties = propUncertainty(func, [x, y])
 print(values)
 print(uncertainties)
 ```
